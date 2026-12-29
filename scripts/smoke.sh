@@ -8,7 +8,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/bin"
 go build -o "$work/bin/" .
-export PATH="$work/bin:$PATH"
+export PATH="$work/bin:$PATH" ORGCONF_HOME="$work/home"
+unset ORGCONF_SOURCE
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -41,4 +42,14 @@ grep -q 'lower snake case' "$work/err" || fail "the hook gave no reason: $(cat "
 echo '  - {id: checkout, name: Checkout, domain: payments}' >> teams.yaml
 git commit -qam "add a team" || fail "the hook refused a valid team"
 [ "$(orgconf diff "$work/release/orgconf.json" --next)" = 1.1.0 ] || fail "adding a team should be 1.1.0"
+
+# The saved default works from anywhere, and never leaks into validate.
+cd "$work"
+if orgconf list teams 2> /dev/null; then fail "list worked with no config"; fi
+orgconf use release/orgconf.json > /dev/null 2>&1 || fail "use"
+[ "$(orgconf list teams --domain payments --json 2> /dev/null | grep -c '"id"')" = 1 ] || fail "the default was not read"
+orgconf list members --team payments_platform 2> /dev/null | grep -q example_person || fail "--team"
+if orgconf validate 2> /dev/null; then fail "validate read the default"; fi
+orgconf use --unset > /dev/null
+if orgconf list teams 2> /dev/null; then fail "the default was not forgotten"; fi
 echo "smoke test passed"

@@ -269,3 +269,35 @@ func TestNextVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestFilter(t *testing.T) {
+	c := load(t, write(t, "teams.yaml", "name: Checkout, domain: payments", "name: Checkout, domain: billing"))
+	for _, tt := range []struct{ kind, domain, team, want string }{
+		{"teams", "", "", "checkout platform"},
+		{"teams", "payments", "", "platform"},
+		{"members", "", "platform", "ada"},
+		{"members", "billing", "", "ada"},
+		{"problems", "payments", "", "declined_cards unowned"},
+		{"problems", "payments", "checkout", "declined_cards"},
+		{"problems", "billing", "", ""},
+	} {
+		got, err := c.Filter(tt.kind, tt.domain, tt.team)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids []string
+		for _, e := range got.Common(tt.kind) {
+			ids = append(ids, e.ID)
+		}
+		if strings.Join(ids, " ") != tt.want {
+			t.Errorf("%+v gave %v", tt, ids)
+		}
+	}
+	for _, tt := range []struct{ kind, domain, team string }{
+		{"domains", "payments", ""}, {"teams", "", "platform"}, {"teams", "nope", ""}, {"members", "", "nope"},
+	} {
+		if _, err := c.Filter(tt.kind, tt.domain, tt.team); err == nil {
+			t.Errorf("%+v should be refused", tt)
+		}
+	}
+}

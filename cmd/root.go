@@ -7,6 +7,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/hungovercoders/orgconf/internal/config"
+	"github.com/hungovercoders/orgconf/internal/source"
 )
 
 // version is set when a release is built.
@@ -37,12 +38,33 @@ other tools can read.`,
 		Version:      toolVersion(),
 		SilenceUsage: true,
 	}
-	root.AddCommand(newInit(), newValidate(), newList(), newGet(), newExport(), newDiff())
+	root.AddCommand(newInit(), newUse(), newValidate(), newList(), newGet(), newExport(), newDiff())
 	return root
 }
 
-func addSource(c *cobra.Command, source *string) {
-	c.Flags().StringVarP(source, "source", "s", ".", "config directory, or a released "+config.BundleFile)
+// addLocalSource is for commands that work on the config being edited, so they
+// never fall back to a person's default.
+func addLocalSource(c *cobra.Command, spec *string) {
+	c.Flags().StringVarP(spec, "source", "s", ".", "config directory, a released "+config.BundleFile+", or github:OWNER/REPO[@VERSION]")
+}
+
+// addSource is for commands that query config.
+func addSource(c *cobra.Command, spec *string) {
+	c.Flags().StringVarP(spec, "source", "s", "", "config directory, a released "+config.BundleFile+", or github:OWNER/REPO[@VERSION]\n"+
+		"(default: $"+source.EnvVar+", then this directory, then the one set by 'orgconf use')")
+}
+
+// query loads the config that list and get read.
+func query(c *cobra.Command, flag string) (*config.Config, error) {
+	spec, err := source.Resolve(flag)
+	if err != nil {
+		return nil, err
+	}
+	l, err := load(c, spec)
+	if err != nil {
+		return nil, err
+	}
+	return l.Config, nil
 }
 
 func printJSON(c *cobra.Command, v any) error {

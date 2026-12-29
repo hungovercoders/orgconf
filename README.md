@@ -5,11 +5,40 @@ checks them, and releases them as a versioned JSON bundle for other tools to rea
 
 This repo is the tool. Your data lives in your own config repo, which `orgconf init` creates.
 
-## Start
+## Install
+
+Download it for Linux, macOS or Windows from [Releases](https://github.com/hungovercoders/orgconf/releases),
+or with Go:
 
 ```bash
 go install github.com/hungovercoders/orgconf@latest
-orgconf init acme_config
+```
+
+## Look things up
+
+Make a released config your default, once. You then get its latest release from any directory:
+
+```bash
+orgconf use github:acme/acme_config
+orgconf list teams --domain payments
+orgconf list members --team payments_platform
+orgconf get problem failed_card_payments
+```
+
+Add `@v1.2.0` to stay on one version. For a private repo, log in with `gh auth login` or set `GH_TOKEN`.
+Offline, you get the last release you read, with a warning.
+
+`list` and `get` read the first of these they find, and say which on stderr:
+
+1. `--source`: a directory, an `orgconf.json`, or `github:OWNER/REPO[@VERSION]`
+2. The `ORGCONF_SOURCE` environment variable, in the same forms
+3. The current directory, if it is a config repo
+4. The default set by `orgconf use`
+
+## Create a config repo
+
+```bash
+orgconf init acme_config --repo acme/acme_config
 cd acme_config
 git init
 git config core.hooksPath .githooks   # once per clone
@@ -22,14 +51,15 @@ and CI run the same `orgconf validate`.
 | Command | What it does |
 | --- | --- |
 | `orgconf init [directory]` | Create a config repo. Never overwrites a file. |
+| `orgconf use [source]` | Set, show or `--unset` your default config. |
 | `orgconf validate` | Check fields, lower snake case and references. |
-| `orgconf list <kind>` | List domains, teams, members or problems. `--json` for whole entries. |
+| `orgconf list <kind>` | List domains, teams, members or problems. Filter with `--domain` and `--team`; `--json` for whole entries. |
 | `orgconf get <kind> <id>` | Show one entry. `--json` for JSON. |
 | `orgconf export` | Print the bundle, or write the release files with `--release 1.2.0 --out dist`. |
 | `orgconf diff <old> [new]` | Show what changed and the version bump it needs. `--next` prints the next version. |
 
-`validate`, `list`, `get` and `export` read the current directory; `--source` points them at another
-directory or a released `orgconf.json`.
+`validate`, `export` and `diff` work on the config you are editing, so they read the current directory and
+ignore your default.
 
 ## The files
 
@@ -68,7 +98,8 @@ read the bundle would break.
 ## Read a release from another tool
 
 Run the **Release** workflow in your config repo. Each release has `orgconf.json`, its JSON Schema
-(`orgconf.schema.json`) and `checksums.txt`. Pin a version and download it:
+(`orgconf.schema.json`) and `checksums.txt`. Pin a version, so that a
+major release can't break the tool without warning:
 
 ```bash
 gh release download v1.0.0 --repo OWNER/REPO --pattern orgconf.json

@@ -46,5 +46,7 @@ jobs:
             next=$(orgconf diff "$RUNNER_TEMP/previous/orgconf.json" --next)
             orgconf diff "$RUNNER_TEMP/previous/orgconf.json" > "$RUNNER_TEMP/notes.md"
           fi
+          printf '\nRead it with `orgconf use github:%s`, or pin `github:%s@v%s`.\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" "$next" >> "$RUNNER_TEMP/notes.md"
           orgconf export --release "$next" --out "$RUNNER_TEMP/release"
           gh release create "v$next" "$RUNNER_TEMP"/release/* --target "$GITHUB_SHA" --title "v$next" --notes-file "$RUNNER_TEMP/notes.md"

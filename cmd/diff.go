@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/hungovercoders/orgconf/internal/config"
+	"github.com/hungovercoders/orgconf/internal/source"
 )
 
 func newDiff() *cobra.Command {
@@ -14,7 +15,8 @@ func newDiff() *cobra.Command {
 		Use:   "diff <old> [new]",
 		Short: "Show what changed and which version bump it needs",
 		Long: `Show what changed and which version bump it needs. Each side is a config
-directory or a released bundle, and the new side defaults to this directory.
+directory, a released bundle or github:OWNER/REPO, and the new side defaults to
+this directory.
 
   major  an id, a role or the organisation's name was removed or renamed
   minor  something was added, deprecated, or now relates to something else
@@ -22,7 +24,7 @@ directory or a released bundle, and the new side defaults to this directory.
 		Example: "  orgconf diff previous/orgconf.json --next",
 		Args:    cobra.RangeArgs(1, 2),
 		RunE: func(c *cobra.Command, args []string) error {
-			from, err := config.Load(args[0])
+			old, err := source.Load(args[0])
 			if err != nil {
 				return fmt.Errorf("%s: %w", args[0], err)
 			}
@@ -30,10 +32,11 @@ directory or a released bundle, and the new side defaults to this directory.
 			if len(args) == 2 {
 				newer = args[1]
 			}
-			to, err := config.Load(newer)
+			current, err := source.Load(newer)
 			if err != nil {
 				return fmt.Errorf("%s: %w", newer, err)
 			}
+			from, to := old.Config, current.Config
 			changes, bump, err := config.Diff(from, to)
 			if err != nil {
 				return err

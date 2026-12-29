@@ -11,11 +11,12 @@ import (
 )
 
 func newList() *cobra.Command {
-	var source string
+	var from, domain, team string
 	var asJSON bool
 	c := &cobra.Command{
 		Use:       "list <domains|teams|members|problems>",
 		Short:     "List the entries of one kind",
+		Example:   "  orgconf list teams --domain payments\n  orgconf list members --team payments_platform",
 		Args:      cobra.ExactArgs(1),
 		ValidArgs: config.Kinds,
 		RunE: func(c *cobra.Command, args []string) error {
@@ -23,8 +24,11 @@ func newList() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			conf, err := config.Load(source)
+			conf, err := query(c, from)
 			if err != nil {
+				return err
+			}
+			if conf, err = conf.Filter(kind, domain, team); err != nil {
 				return err
 			}
 			if asJSON {
@@ -38,13 +42,15 @@ func newList() *cobra.Command {
 			return w.Flush()
 		},
 	}
-	addSource(c, &source)
+	addSource(c, &from)
 	c.Flags().BoolVar(&asJSON, "json", false, "print whole entries as JSON")
+	c.Flags().StringVar(&domain, "domain", "", "only teams, members or problems in this domain")
+	c.Flags().StringVar(&team, "team", "", "only members or problems of this team")
 	return c
 }
 
 func newGet() *cobra.Command {
-	var source string
+	var from string
 	var asJSON bool
 	c := &cobra.Command{
 		Use:     "get <domain|team|member|problem> <id>",
@@ -56,7 +62,7 @@ func newGet() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			conf, err := config.Load(source)
+			conf, err := query(c, from)
 			if err != nil {
 				return err
 			}
@@ -78,7 +84,7 @@ func newGet() *cobra.Command {
 			return fmt.Errorf("%q is not in %s: see 'orgconf list %s'", args[1], kind, kind)
 		},
 	}
-	addSource(c, &source)
+	addSource(c, &from)
 	c.Flags().BoolVar(&asJSON, "json", false, "print JSON instead of YAML")
 	return c
 }

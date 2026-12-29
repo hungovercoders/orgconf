@@ -3,6 +3,21 @@
 The versioned source for our domains, teams, members and business problems, kept with
 [orgconf](https://github.com/hungovercoders/orgconf).
 
+## Look something up
+
+Install [orgconf](https://github.com/hungovercoders/orgconf#install), then make this your default config, once:
+
+```bash
+orgconf use github:__REPO__
+```
+
+It follows the latest release, from any directory:
+
+```bash
+orgconf list teams --domain payments
+orgconf list members --team payments_platform
+```
+
 ## Change something
 
 1. Install the tool: `go install github.com/hungovercoders/orgconf@__ORGCONF_VERSION__`
@@ -18,8 +33,8 @@ Run the **Release** workflow from the Actions tab. It works out the next version
 
 ## Read it from another tool
 
-Download `orgconf.json` from a pinned release:
+Pin a version, so that a change here never breaks the tool without warning:
 
 ```bash
-gh release download v1.0.0 --repo OWNER/REPO --pattern orgconf.json
+gh release download v1.0.0 --repo __REPO__ --pattern orgconf.json
 ```
