@@ -85,3 +85,7 @@ scripts/smoke.sh   # init, hook, export and diff with the real binary
 
 Push a `v*` tag to release the tool. A new field goes in the Go types and `orgconf.schema.json`; a test
 fails if they disagree.
+
+## Licence
+
+[MIT](LICENSE)
