@@ -1,0 +1,7 @@
+problems:
+  - id: failed_card_payments
+    name: Failed card payments
+    description: Customers give up when a valid card is declined.
+    domain: payments
+    teams:
+      - payments_platform

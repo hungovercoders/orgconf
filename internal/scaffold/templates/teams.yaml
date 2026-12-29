@@ -1,0 +1,6 @@
+teams:
+  - id: payments_platform
+    name: Payments Platform
+    domain: payments
+    links:
+      docs: https://example.com/payments-platform

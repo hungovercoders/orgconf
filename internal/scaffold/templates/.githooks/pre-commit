@@ -1,0 +1,14 @@
+#!/bin/sh
+# Checks what is about to be committed, not unstaged edits.
+# Turn it on once per clone: git config core.hooksPath .githooks
+set -e
+
+if ! command -v orgconf >/dev/null 2>&1; then
+  echo "orgconf is not installed: go install github.com/hungovercoders/orgconf@__ORGCONF_VERSION__" >&2
+  exit 1
+fi
+
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/"
+orgconf validate --source "$staged"

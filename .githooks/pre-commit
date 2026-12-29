@@ -1,0 +1,12 @@
+#!/bin/sh
+# Turn it on once per clone: git config core.hooksPath .githooks
+set -e
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  echo "run gofmt -w on: $unformatted" >&2
+  exit 1
+fi
+go vet ./...
+# The tests make their own git repos, so don't let them see this commit's.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
+go test ./...

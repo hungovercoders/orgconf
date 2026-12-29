@@ -1,0 +1,10 @@
+# Released config is hard to take back, so keep personal data to a minimum.
+# The name is optional, and email addresses are refused as handles.
+members:
+  - id: example_person
+    name: Example Person
+    handles:
+      github: example-person
+    teams:
+      - team: payments_platform
+        role: lead

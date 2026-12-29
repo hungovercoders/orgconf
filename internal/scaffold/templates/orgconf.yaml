@@ -1,0 +1,10 @@
+# The version of the config's shape, not of your data.
+schema_version: 1
+name: __ORG_NAME__
+
+# The roles a member can have in a team. Change these to suit you.
+roles:
+  - lead
+  - engineer
+  - designer
+  - product_manager

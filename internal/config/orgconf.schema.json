@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "orgconf bundle",
+  "description": "Versioned domains, teams, members and business problems, released by orgconf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "version",
+    "roles",
+    "domains",
+    "teams",
+    "members",
+    "problems"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Version of this shape. Changes only when readers would break."
+    },
+    "name": {
+      "$ref": "#/$defs/snake_case"
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of the data, or 0.0.0-dev when unreleased.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-dev)?$"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/snake_case"
+      },
+      "uniqueItems": true
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/domain"
+      }
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/team"
+      }
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/member"
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/problem"
+      }
+    }
+  },
+  "$defs": {
+    "snake_case": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "deprecated"
+          ]
+        },
+        "replaced_by": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "links": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        }
+      }
+    },
+    "team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "name",
+        "domain"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "deprecated"
+          ]
+        },
+        "replaced_by": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "links": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "domain": {
+          "$ref": "#/$defs/snake_case"
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "teams"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "deprecated"
+          ]
+        },
+        "replaced_by": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "links": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "handles": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          }
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "team",
+              "role"
+            ],
+            "properties": {
+              "team": {
+                "$ref": "#/$defs/snake_case"
+              },
+              "role": {
+                "$ref": "#/$defs/snake_case"
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "name",
+        "domain",
+        "teams"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "deprecated"
+          ]
+        },
+        "replaced_by": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "links": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "domain": {
+          "$ref": "#/$defs/snake_case"
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/snake_case"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
